@@ -13,7 +13,6 @@ targetTemplates:
   ShowcaseApp:
     type: application
     platform: iOS
-    sources: [App, Shared]
     info:
       path: App/Info${suffix}.plist
       properties:
@@ -42,7 +41,6 @@ targetTemplates:
   ShowcaseWidgetTemplate:
     type: app-extension
     platform: iOS
-    sources: [Widget, Shared]
     info:
       path: Widget/Info${suffix}.plist
       properties:
@@ -56,6 +54,10 @@ targets:
     templates: [ShowcaseApp]
     templateAttributes:
       suffix: ""
+    sources:
+      - path: App
+        excludes: ["InfoPaid.plist", "ShowcasePaid.entitlements"]
+      - Shared
     dependencies:
       - target: ShowcaseWidget
     settings:
@@ -70,6 +72,10 @@ targets:
     templates: [ShowcaseWidgetTemplate]
     templateAttributes:
       suffix: ""
+    sources:
+      - path: Widget
+        excludes: ["InfoPaid.plist"]
+      - Shared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.showcase.camera.widget
@@ -78,6 +84,10 @@ targets:
     templates: [ShowcaseApp]
     templateAttributes:
       suffix: Paid
+    sources:
+      - path: App
+        excludes: ["Info.plist", "Showcase.entitlements"]
+      - Shared
     dependencies:
       - target: ShowcasePaidWidget
     settings:
@@ -108,6 +118,10 @@ targets:
     templates: [ShowcaseWidgetTemplate]
     templateAttributes:
       suffix: Paid
+    sources:
+      - path: Widget
+        excludes: ["Info.plist"]
+      - Shared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.showcase.paid.widget
