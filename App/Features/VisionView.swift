@@ -7,6 +7,9 @@ enum VisionMode: String, CaseIterable, Identifiable {
     case barcode = "ברקוד"
     case face = "פנים"
     case pose = "תנוחה"
+    case hand = "ידיים"
+    case classify = "סיווג"
+    case animal = "חיות"
     var id: Self { self }
 }
 
@@ -99,6 +102,31 @@ final class VisionModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSam
             for observation in request.results ?? [] {
                 found.append(Detection(rect: Self.flip(observation.boundingBox), label: ""))
             }
+        case .hand:
+            let request = VNDetectHumanHandPoseRequest()
+            request.maximumHandCount = 2
+            try? handler.perform([request])
+            for observation in request.results ?? [] {
+                guard let all = try? observation.recognizedPoints(.all) else { continue }
+                for (_, point) in all where point.confidence > 0.3 {
+                    joints.append(CGPoint(x: point.location.x, y: 1 - point.location.y))
+                }
+            }
+        case .classify:
+            let request = VNClassifyImageRequest()
+            try? handler.perform([request])
+            for observation in (request.results ?? []).filter({ $0.confidence > 0.2 }).prefix(4) {
+                found.append(Detection(rect: .zero,
+                                       label: "\(observation.identifier) \(Int(observation.confidence * 100))%"))
+            }
+        case .animal:
+            let request = VNRecognizeAnimalsRequest()
+            try? handler.perform([request])
+            for observation in request.results ?? [] {
+                let top = observation.labels.first
+                found.append(Detection(rect: Self.flip(observation.boundingBox),
+                                       label: "\(top?.identifier ?? "") \(Int((top?.confidence ?? 0) * 100))%"))
+            }
         case .pose:
             let request = VNDetectHumanBodyPoseRequest()
             try? handler.perform([request])
@@ -130,7 +158,7 @@ struct VisionView: View {
             ZStack {
                 CameraPreview(session: model.session, onShutter: {})
                 GeometryReader { geo in
-                    ForEach(model.boxes) { box in
+                    ForEach(model.boxes.filter { $0.rect.width > 0 }) { box in
                         Rectangle()
                             .stroke(.yellow, lineWidth: 2)
                             .frame(width: box.rect.width * geo.size.width, height: box.rect.height * geo.size.height)
@@ -150,7 +178,7 @@ struct VisionView: View {
             Picker("מצב", selection: $model.mode) {
                 ForEach(VisionMode.allCases) { Text($0.rawValue).tag($0) }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.menu)
 
             summary
             Spacer(minLength: 0)
@@ -170,7 +198,7 @@ struct VisionView: View {
 
     @ViewBuilder private var summary: some View {
         switch model.mode {
-        case .text, .barcode:
+        case .text, .barcode, .classify, .animal:
             ScrollView {
                 Text(model.boxes.map(\.label).joined(separator: "\n"))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -178,7 +206,7 @@ struct VisionView: View {
             }
         case .face:
             Text("פנים: \(model.boxes.count)")
-        case .pose:
+        case .pose, .hand:
             Text("נקודות גוף: \(model.points.count)")
         }
     }

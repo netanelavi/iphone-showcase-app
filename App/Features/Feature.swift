@@ -3,12 +3,13 @@ import SwiftUI
 enum Feature: String, Hashable, Identifiable {
     case camera, video, longExposure, dualCamera
     case scan, background
-    case ar, room
+    case ar, room, arFace, depth
     case motion
     case audio
     case haptics
     case connect
     case security
+    case device
 
     var id: Self { self }
 
@@ -22,11 +23,14 @@ enum Feature: String, Hashable, Identifiable {
         case .background: return "הסרת רקע"
         case .ar: return "מדידה ואובייקטים (AR)"
         case .room: return "סריקת חדר"
+        case .arFace: return "מעקב פנים (TrueDepth)"
+        case .depth: return "מפת עומק LiDAR"
         case .motion: return "צעדים, מצפן, פלס, תאוצה"
         case .audio: return "שמע: תדרים, כיוון, זיהוי, תמלול"
         case .haptics: return "רטט, פנס ומסך 120Hz"
         case .connect: return "GPS, Bluetooth, UWB"
         case .security: return "Face ID ובריאות"
+        case .device: return "מידע על המכשיר"
         }
     }
 
@@ -40,11 +44,14 @@ enum Feature: String, Hashable, Identifiable {
         case .background: return "person.crop.circle.badge.minus"
         case .ar: return "ruler"
         case .room: return "cube.transparent"
+        case .arFace: return "face.smiling"
+        case .depth: return "dot.viewfinder"
         case .motion: return "figure.walk"
         case .audio: return "waveform"
         case .haptics: return "iphone.radiowaves.left.and.right"
         case .connect: return "location.fill"
         case .security: return "faceid"
+        case .device: return "iphone"
         }
     }
 
@@ -58,11 +65,14 @@ enum Feature: String, Hashable, Identifiable {
         case .background: BackgroundView()
         case .ar: ARDemoView()
         case .room: RoomScanView()
+        case .arFace: ARFaceView()
+        case .depth: DepthView()
         case .motion: MotionView()
         case .audio: AudioView()
         case .haptics: HapticsView()
         case .connect: ConnectView()
         case .security: SecurityView()
+        case .device: DeviceInfoView()
         }
     }
 }
@@ -75,12 +85,13 @@ struct FeatureGroup: Identifiable {
     static let all: [FeatureGroup] = [
         FeatureGroup(title: "מצלמה", items: [.camera, .video, .longExposure, .dualCamera]),
         FeatureGroup(title: "ראייה חכמה", items: [.scan, .background]),
-        FeatureGroup(title: "LiDAR ו-AR", items: [.ar, .room]),
+        FeatureGroup(title: "LiDAR ו-AR", items: [.ar, .room, .arFace, .depth]),
         FeatureGroup(title: "תנועה", items: [.motion]),
         FeatureGroup(title: "שמע", items: [.audio]),
         FeatureGroup(title: "מגע ואור", items: [.haptics]),
         FeatureGroup(title: "חיבורים", items: [.connect]),
         FeatureGroup(title: "אבטחה ובריאות", items: [.security]),
+        FeatureGroup(title: "מערכת", items: [.device]),
     ]
 }
 
