@@ -6,6 +6,9 @@ import Foundation
 final class ShotActivity {
     private var activity: Activity<ShotAttributes>?
 
+    /// Lets the non-isolated camera model create this as a stored property.
+    nonisolated init() {}
+
     /// Starts the activity on the first shot and updates it afterwards.
     /// Returns a message for the user when the activity cannot be shown.
     func report(_ state: ShotAttributes.ContentState) async -> String? {
