@@ -39,6 +39,8 @@ targets:
         NSFaceIDUsageDescription: כדי להדגים אימות עם Face ID
         NSHealthShareUsageDescription: כדי להציג צעדים ודופק מאפליקציית הבריאות
         CADisableMinimumFrameDurationOnPhone: true
+        NSLocalNetworkUsageDescription: כדי למצוא אייפון קרוב ולמדוד מרחק מדויק
+        NSBonjourServices: [_showcase-uwb._tcp, _showcase-uwb._udp]
     entitlements:
       path: App/Showcase.entitlements
       properties:
