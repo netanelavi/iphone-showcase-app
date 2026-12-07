@@ -13,6 +13,7 @@ enum LongExposureMode: String, CaseIterable, Identifiable {
 final class LongExposureModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     @Published var mode: LongExposureMode = .trails
     @Published var seconds = 5
+    @Published var front = false { didSet { switchCamera() } }
     @Published var progress = 0.0
     @Published var capturing = false
     @Published var result: UIImage?
@@ -32,6 +33,7 @@ final class LongExposureModel: NSObject, ObservableObject, AVCaptureVideoDataOut
     private var startTime: CMTime?
     private var activeMode: LongExposureMode = .trails
     private var activeSeconds = 5.0
+    private var isFront = false
 
     func start() {
         AVCaptureDevice.requestAccess(for: .video) { granted in
@@ -53,17 +55,34 @@ final class LongExposureModel: NSObject, ObservableObject, AVCaptureVideoDataOut
     private func configure() {
         session.beginConfiguration()
         session.sessionPreset = .hd1280x720
-        if let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
-           let input = try? AVCaptureDeviceInput(device: camera), session.canAddInput(input) {
-            session.addInput(input)
-            device = camera
-        }
+        setInput(front: false)
         let output = AVCaptureVideoDataOutput()
         output.alwaysDiscardsLateVideoFrames = true
         output.setSampleBufferDelegate(self, queue: frameQueue)
         if session.canAddOutput(output) { session.addOutput(output) }
         session.commitConfiguration()
         configured = true
+    }
+
+    private func setInput(front: Bool) {
+        for input in session.inputs { session.removeInput(input) }
+        let position: AVCaptureDevice.Position = front ? .front : .back
+        if let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position),
+           let input = try? AVCaptureDeviceInput(device: camera), session.canAddInput(input) {
+            session.addInput(input)
+            device = camera
+        }
+    }
+
+    private func switchCamera() {
+        let useFront = front
+        sessionQueue.async {
+            guard self.configured else { return }
+            self.session.beginConfiguration()
+            self.setInput(front: useFront)
+            self.session.commitConfiguration()
+        }
+        frameQueue.async { self.isFront = useFront }
     }
 
     func begin() {
@@ -148,7 +167,7 @@ final class LongExposureModel: NSObject, ObservableObject, AVCaptureVideoDataOut
             return
         }
         // Sensor frames are landscape; the phone is held in portrait.
-        let picture = UIImage(cgImage: cg, scale: 1, orientation: .right)
+        let picture = UIImage(cgImage: cg, scale: 1, orientation: isFront ? .leftMirrored : .right)
         DispatchQueue.main.async {
             self.result = picture
             self.capturing = false
@@ -180,6 +199,11 @@ struct LongExposureView: View {
                 ForEach(LongExposureMode.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
+            Text(model.mode == .trails
+                 ? "שובלי אור: נשמר הפיקסל הבהיר ביותר מכל הפריימים. אורות נעים (מכוניות, כוכבים, זיקוקים) משאירים קו."
+                 : "החלקה: ממוצע של כל הפריימים. מים נעשים משיי, אנשים נעים נמרחים או נעלמים, והבהירות נשארת רגילה.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Toggle("מצלמה קדמית (סלפי)", isOn: $model.front).disabled(model.capturing)
             Picker("משך", selection: $model.seconds) {
                 Text("3 שנ׳").tag(3)
                 Text("5 שנ׳").tag(5)

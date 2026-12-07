@@ -1,9 +1,9 @@
 import SwiftUI
 
 enum Feature: String, Hashable, Identifiable {
-    case camera, video, longExposure, dualCamera
+    case camera, video, longExposure, multiLens
     case scan, background
-    case ar, room, arFace, depth, objectCapture
+    case ar, room, arFace, depth, objectCapture, photo3D
     case motion
     case audio
     case haptics
@@ -18,7 +18,7 @@ enum Feature: String, Hashable, Identifiable {
         case .camera: return "מצלמה מקצועית"
         case .video: return "וידאו: הילוך איטי, ProRes, Log"
         case .longExposure: return "חשיפה ארוכה"
-        case .dualCamera: return "קדמית ואחורית יחד"
+        case .multiLens: return "כל העדשות במקביל"
         case .scan: return "זיהוי חי: טקסט, ברקוד, פנים, תנוחה"
         case .background: return "הסרת רקע"
         case .ar: return "מדידה ואובייקטים (AR)"
@@ -26,6 +26,7 @@ enum Feature: String, Hashable, Identifiable {
         case .arFace: return "מעקב פנים (TrueDepth)"
         case .depth: return "מפת עומק LiDAR"
         case .objectCapture: return "מודל תלת-ממד של חפץ"
+        case .photo3D: return "תמונה תלת-ממדית מעומק"
         case .motion: return "צעדים, מצפן, פלס, תאוצה"
         case .audio: return "שמע: תדרים, כיוון, זיהוי, תמלול"
         case .haptics: return "רטט, פנס ומסך 120Hz"
@@ -41,7 +42,7 @@ enum Feature: String, Hashable, Identifiable {
         case .camera: return "camera.aperture"
         case .video: return "video.fill"
         case .longExposure: return "timelapse"
-        case .dualCamera: return "camera.on.rectangle"
+        case .multiLens: return "camera.on.rectangle"
         case .scan: return "text.viewfinder"
         case .background: return "person.crop.circle.badge.minus"
         case .ar: return "ruler"
@@ -49,6 +50,7 @@ enum Feature: String, Hashable, Identifiable {
         case .arFace: return "face.smiling"
         case .depth: return "dot.viewfinder"
         case .objectCapture: return "cube"
+        case .photo3D: return "view.3d"
         case .motion: return "figure.walk"
         case .audio: return "waveform"
         case .haptics: return "iphone.radiowaves.left.and.right"
@@ -64,7 +66,7 @@ enum Feature: String, Hashable, Identifiable {
         case .camera: CameraView()
         case .video: VideoView()
         case .longExposure: LongExposureView()
-        case .dualCamera: DualCameraView()
+        case .multiLens: MultiLensView()
         case .scan: VisionView()
         case .background: BackgroundView()
         case .ar: ARDemoView()
@@ -72,6 +74,7 @@ enum Feature: String, Hashable, Identifiable {
         case .arFace: ARFaceView()
         case .depth: DepthView()
         case .objectCapture: ObjectCaptureScreen()
+        case .photo3D: Photo3DView()
         case .motion: MotionView()
         case .audio: AudioView()
         case .haptics: HapticsView()
@@ -89,9 +92,9 @@ struct FeatureGroup: Identifiable {
     var id: String { title }
 
     static let all: [FeatureGroup] = [
-        FeatureGroup(title: "מצלמה", items: [.camera, .video, .longExposure, .dualCamera]),
+        FeatureGroup(title: "מצלמה", items: [.camera, .video, .longExposure, .multiLens]),
         FeatureGroup(title: "ראייה חכמה", items: [.scan, .background]),
-        FeatureGroup(title: "LiDAR ו-AR", items: [.ar, .room, .arFace, .depth, .objectCapture]),
+        FeatureGroup(title: "LiDAR ו-AR", items: [.ar, .room, .arFace, .depth, .photo3D, .objectCapture]),
         FeatureGroup(title: "תנועה", items: [.motion]),
         FeatureGroup(title: "שמע", items: [.audio]),
         FeatureGroup(title: "מגע ואור", items: [.haptics]),

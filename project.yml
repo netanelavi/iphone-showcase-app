@@ -28,6 +28,9 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSSupportsLiveActivities: true
+        CFBundleURLTypes:
+          - CFBundleURLName: app.showcase.camera
+            CFBundleURLSchemes: [showcase]
         NSCameraUsageDescription: צריך את המצלמה כדי לצלם
         NSPhotoLibraryAddUsageDescription: כדי לשמור את הצילומים בגלריה
         NSMicrophoneUsageDescription: כדי למדוד, לכוון, לזהות ולתמלל שמע
