@@ -70,3 +70,79 @@ struct ShowcaseLockWidget: Widget {
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .systemSmall])
     }
 }
+
+// MARK: - Launcher widget: tap a tile to open that screen directly
+
+private struct Shortcut: Identifiable {
+    let name: String
+    let icon: String
+    let screen: String
+    var id: String { screen }
+}
+
+private let shortcuts = [
+    Shortcut(name: "מצלמה", icon: "camera.aperture", screen: "camera"),
+    Shortcut(name: "וידאו", icon: "video.fill", screen: "video"),
+    Shortcut(name: "זיהוי", icon: "text.viewfinder", screen: "scan"),
+    Shortcut(name: "מדידה", icon: "ruler", screen: "ar"),
+    Shortcut(name: "שמע", icon: "waveform", screen: "audio"),
+    Shortcut(name: "תנועה", icon: "figure.walk", screen: "motion"),
+]
+
+struct LauncherEntry: TimelineEntry {
+    let date: Date
+}
+
+struct LauncherProvider: TimelineProvider {
+    func placeholder(in context: Context) -> LauncherEntry { LauncherEntry(date: .now) }
+    func getSnapshot(in context: Context, completion: @escaping (LauncherEntry) -> Void) {
+        completion(LauncherEntry(date: .now))
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<LauncherEntry>) -> Void) {
+        completion(Timeline(entries: [LauncherEntry(date: .now)], policy: .never))
+    }
+}
+
+struct LauncherView: View {
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        switch family {
+        case .accessoryCircular:
+            Image(systemName: "camera.aperture").font(.title)
+                .widgetURL(URL(string: "showcase://camera"))
+        case .accessoryRectangular:
+            Label("פתח מצלמה", systemImage: "camera.aperture").font(.headline)
+                .widgetURL(URL(string: "showcase://camera"))
+        case .systemSmall:
+            VStack(spacing: 6) {
+                Image(systemName: "camera.aperture").font(.largeTitle)
+                Text("מצלמה").font(.headline)
+            }
+            .widgetURL(URL(string: "showcase://camera"))
+        default:
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 12) {
+                ForEach(shortcuts) { item in
+                    Link(destination: URL(string: "showcase://\(item.screen)")!) {
+                        VStack(spacing: 4) {
+                            Image(systemName: item.icon).font(.title2)
+                            Text(item.name).font(.caption)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct ShowcaseLauncherWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "ShowcaseLauncherWidget", provider: LauncherProvider()) { _ in
+            LauncherView().containerBackground(.fill.tertiary, for: .widget)
+        }
+        .configurationDisplayName("קיצורים")
+        .description("פתיחה ישירה של מסך באפליקציה")
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .systemSmall, .systemMedium])
+    }
+}

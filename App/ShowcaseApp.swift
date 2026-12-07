@@ -7,6 +7,11 @@ struct ShowcaseApp: App {
             HomeView()
                 .environment(\.layoutDirection, .rightToLeft)
                 .preferredColorScheme(.dark)
+                .onOpenURL { url in
+                    if let name = url.host, let feature = Feature(rawValue: name) {
+                        Router.shared.path = [feature]
+                    }
+                }
         }
     }
 }

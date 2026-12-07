@@ -7,6 +7,7 @@ struct ShowcaseWidgetBundle: WidgetBundle {
     var body: some Widget {
         ShotLiveActivity()
         ShowcaseLockWidget()
+        ShowcaseLauncherWidget()
     }
 }
 
