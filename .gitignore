@@ -5,3 +5,6 @@ build/
 Payload/
 *.ipa
 App/Showcase.entitlements
+App/InfoPaid.plist
+Widget/InfoPaid.plist
+App/ShowcasePaid.entitlements
