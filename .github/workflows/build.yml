@@ -3,7 +3,7 @@ name: Build IPA
 on:
   push:
     branches: [main]
-    paths-ignore: ["docs/**", "**.md"]
+    paths-ignore: ["docs/**", "scripts/**", "**.md"]
   workflow_dispatch:
 
 jobs:
