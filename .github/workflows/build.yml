@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -version
@@ -30,3 +30,18 @@ jobs:
         with:
           name: Showcase-ipa
           path: Showcase.ipa
+      - name: Build unsigned Paid app
+        run: |
+          set -o pipefail
+          xcodebuild -project Showcase.xcodeproj -scheme ShowcasePaid -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Package Paid IPA
+        run: |
+          mkdir paid && cd paid && mkdir Payload
+          cp -R ../build/Build/Products/Release-iphoneos/ShowcasePaid.app Payload/
+          zip -qry ../ShowcasePaid.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Showcase-paid-ipa
+          path: ShowcasePaid.ipa

@@ -9,18 +9,13 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
-targets:
-  Showcase:
+targetTemplates:
+  ShowcaseApp:
     type: application
     platform: iOS
     sources: [App, Shared]
-    dependencies:
-      - target: ShowcaseWidget
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.showcase.camera
     info:
-      path: App/Info.plist
+      path: App/Info${suffix}.plist
       properties:
         CFBundleDisplayName: Showcase
         CFBundleShortVersionString: $(MARKETING_VERSION)
@@ -44,23 +39,75 @@ targets:
         CADisableMinimumFrameDurationOnPhone: true
         NSLocalNetworkUsageDescription: כדי למצוא אייפון קרוב ולמדוד מרחק מדויק
         NSBonjourServices: [_showcase-uwb._tcp, _showcase-uwb._udp]
-    entitlements:
-      path: App/Showcase.entitlements
-      properties:
-        com.apple.developer.healthkit: true
-        com.apple.developer.healthkit.access: []
-  ShowcaseWidget:
+  ShowcaseWidgetTemplate:
     type: app-extension
     platform: iOS
     sources: [Widget, Shared]
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.showcase.camera.widget
     info:
-      path: Widget/Info.plist
+      path: Widget/Info${suffix}.plist
       properties:
         CFBundleDisplayName: Showcase
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+targets:
+  Showcase:
+    templates: [ShowcaseApp]
+    templateAttributes:
+      suffix: ""
+    dependencies:
+      - target: ShowcaseWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.showcase.camera
+    entitlements:
+      path: App/Showcase.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+  ShowcaseWidget:
+    templates: [ShowcaseWidgetTemplate]
+    templateAttributes:
+      suffix: ""
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.showcase.camera.widget
+  # Same app plus the capabilities a free Apple ID cannot sign. Built in CI as a separate IPA.
+  ShowcasePaid:
+    templates: [ShowcaseApp]
+    templateAttributes:
+      suffix: Paid
+    dependencies:
+      - target: ShowcasePaidWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.showcase.paid
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) PAID"
+    info:
+      path: App/InfoPaid.plist
+      properties:
+        NFCReaderUsageDescription: כדי לקרוא ולכתוב תגי NFC
+        NSSiriUsageDescription: כדי להדגים קיצורי Siri
+        NSUserActivityTypes: [app.showcase.openCamera]
+    entitlements:
+      path: App/ShowcasePaid.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.developer.nfc.readersession.formats: [NDEF, TAG]
+        aps-environment: development
+        com.apple.developer.siri: true
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.icloud-container-identifiers: [iCloud.app.showcase.paid]
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+        com.apple.developer.pass-type-identifiers: [$(TeamIdentifierPrefix)*]
+        com.apple.developer.weatherkit: true
+        com.apple.developer.networking.wifi-info: true
+  ShowcasePaidWidget:
+    templates: [ShowcaseWidgetTemplate]
+    templateAttributes:
+      suffix: Paid
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.showcase.paid.widget

@@ -2,11 +2,18 @@ import SwiftUI
 
 @main
 struct ShowcaseApp: App {
+    #if PAID
+    @UIApplicationDelegateAdaptor(PushAppDelegate.self) private var appDelegate
+    #endif
+
     var body: some Scene {
         WindowGroup {
             HomeView()
                 .environment(\.layoutDirection, .rightToLeft)
                 .preferredColorScheme(.dark)
+                .onContinueUserActivity("app.showcase.openCamera") { _ in
+                    Router.shared.path = [.camera]
+                }
                 .onOpenURL { url in
                     if let name = url.host, let feature = Feature(rawValue: name) {
                         Router.shared.path = [feature]
@@ -36,11 +43,13 @@ struct HomeView: View {
                     Label("Dynamic Island: מונה צילומים אחרי יציאה מהאפליקציה", systemImage: "capsule.portrait")
                     Label("כפתור הפעולה: הגדרות, כפתור הפעולה, קיצור, \"פתח מצלמה מקצועית\"", systemImage: "button.programmable")
                 }
-                Section("חסום בחשבון חינמי") {
-                    ForEach(["NFC", "התראות Push", "Siri", "iCloud", "Wallet"], id: \.self) {
+                #if !PAID
+                Section("חסום בחשבון חינמי (קיים במהדורת Paid)") {
+                    ForEach(["NFC", "התראות Push", "Siri", "iCloud", "Wallet", "WeatherKit", "שם רשת Wi-Fi"], id: \.self) {
                         Text($0).foregroundStyle(.secondary)
                     }
                 }
+                #endif
             }
             .navigationTitle("הדגמת יכולות")
             .navigationDestination(for: Feature.self) { $0.destination }
