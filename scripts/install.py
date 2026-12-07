@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 
 APP_NAME = "Showcase"
@@ -55,6 +56,26 @@ def use_ipa(con, installation, ipa, now):
     con.execute("update installations set ipa_id=? where id=?", (file_id, installation))
 
 
+def enqueue(installation):
+    """Queue the install, opening Sideloadly if it is closed (it owns the local port)."""
+    url = ENQUEUE_URL.format(installation)
+    try:
+        urllib.request.urlopen(url, timeout=10).read()
+        return
+    except urllib.error.URLError:
+        folder = os.path.join(LOCAL, "Sideloadly")
+        subprocess.Popen([os.path.join(folder, "sideloadly.exe")], cwd=folder,
+                         creationflags=subprocess.DETACHED_PROCESS)
+    for attempt in range(10):
+        time.sleep(3)
+        try:
+            urllib.request.urlopen(url, timeout=10).read()
+            return
+        except urllib.error.URLError:
+            if attempt == 9:
+                raise
+
+
 def main():
     con = sqlite3.connect(DB, timeout=10)
     found = con.execute(
@@ -85,7 +106,7 @@ def main():
         )
         con.commit()
 
-    urllib.request.urlopen(ENQUEUE_URL.format(installation), timeout=10).read()
+    enqueue(installation)
     for _ in range(36):
         time.sleep(5)
         last_updated, error, failures = state()
