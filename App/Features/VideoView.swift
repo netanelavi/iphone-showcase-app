@@ -7,6 +7,7 @@ enum VideoMode: String, CaseIterable, Identifiable {
     case slowmo = "איטי 240"
     case prores = "ProRes"
     case log = "ProRes Log"
+    case cinematic = "קולנועי"
     var id: Self { self }
 }
 
@@ -20,6 +21,7 @@ final class VideoModel: NSObject, ObservableObject, AVCaptureFileOutputRecording
     private let output = AVCaptureMovieFileOutput()
     private let queue = DispatchQueue(label: "video.session")
     private var device: AVCaptureDevice?
+    private var videoInput: AVCaptureDeviceInput?
     private var configured = false
 
     func start() {
@@ -51,6 +53,7 @@ final class VideoModel: NSObject, ObservableObject, AVCaptureFileOutputRecording
            let input = try? AVCaptureDeviceInput(device: camera), session.canAddInput(input) {
             session.addInput(input)
             device = camera
+            videoInput = input
         }
         if let mic = AVCaptureDevice.default(for: .audio),
            let input = try? AVCaptureDeviceInput(device: mic), session.canAddInput(input) {
@@ -72,9 +75,15 @@ final class VideoModel: NSObject, ObservableObject, AVCaptureFileOutputRecording
         let wantsWidth: Int32 = mode == .slowmo ? 1920 : 3840
         let fps = mode == .slowmo ? 240.0 : 30.0
 
+        if #available(iOS 26.0, *) { videoInput?.isCinematicVideoCaptureEnabled = false }
+
         let candidates = device.formats.filter { format in
             let dims = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
             let maxFPS = format.videoSupportedFrameRateRanges.map(\.maxFrameRate).max() ?? 0
+            if mode == .cinematic {
+                if #available(iOS 26.0, *) { return format.isCinematicVideoCaptureSupported && maxFPS >= 30 }
+                return false
+            }
             guard dims.width == wantsWidth, maxFPS >= fps else { return false }
             if mode == .log && !format.supportedColorSpaces.contains(.appleLog) { return false }
             return true
@@ -94,12 +103,16 @@ final class VideoModel: NSObject, ObservableObject, AVCaptureFileOutputRecording
                 device.unlockForConfiguration()
             } catch { continue }
 
+            if mode == .cinematic, #available(iOS 26.0, *) {
+                videoInput?.isCinematicVideoCaptureEnabled = true
+            }
+
             let codec: AVVideoCodecType = wantsProRes ? .proRes422 : .hevc
             if output.availableVideoCodecTypes.contains(codec), let connection = output.connection(with: .video) {
                 output.setOutputSettings([AVVideoCodecKey: codec], for: connection)
                 let dims = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
                 let text = "\(dims.width)x\(dims.height) · \(Int(fps)) fps · \(wantsProRes ? "ProRes 422" : "HEVC")"
-                    + (mode == .log ? " · Apple Log" : "")
+                    + (mode == .log ? " · Apple Log" : "") + (mode == .cinematic ? " · קולנועי" : "")
                 DispatchQueue.main.async { self.info = text }
                 done = true
                 break
