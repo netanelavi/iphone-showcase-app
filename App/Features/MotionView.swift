@@ -16,6 +16,8 @@ final class MotionModel: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var gravityY = 0.0
     @Published var acceleration = 0.0
     @Published var peak = 0.0
+    @Published var rotationRate = 0.0
+    @Published var magneticField = 0.0
 
     private let pedometer = CMPedometer()
     private let altimeter = CMAltimeter()
@@ -47,6 +49,14 @@ final class MotionModel: NSObject, ObservableObject, CLLocationManagerDelegate {
             altimeterAvailable = false
         }
 
+        if motion.isMagnetometerAvailable {
+            motion.magnetometerUpdateInterval = 0.2
+            motion.startMagnetometerUpdates(to: .main) { data, _ in
+                guard let f = data?.magneticField else { return }
+                self.magneticField = (f.x * f.x + f.y * f.y + f.z * f.z).squareRoot()
+            }
+        }
+
         if motion.isDeviceMotionAvailable {
             motion.deviceMotionUpdateInterval = 1.0 / 30.0
             motion.startDeviceMotionUpdates(to: .main) { data, _ in
@@ -58,12 +68,15 @@ final class MotionModel: NSObject, ObservableObject, CLLocationManagerDelegate {
                 let a = data.userAcceleration
                 let magnitude = (a.x * a.x + a.y * a.y + a.z * a.z).squareRoot()
                 self.acceleration = magnitude
+                let r = data.rotationRate
+                self.rotationRate = (r.x * r.x + r.y * r.y + r.z * r.z).squareRoot() * 180 / .pi
                 self.peak = max(magnitude, self.peak * 0.97)
             }
         }
     }
 
     func stop() {
+        motion.stopMagnetometerUpdates()
         pedometer.stopUpdates()
         altimeter.stopRelativeAltitudeUpdates()
         motion.stopDeviceMotionUpdates()
@@ -101,6 +114,10 @@ struct MotionView: View {
                 level
                 StatRow(title: "הטיה קדימה", value: String(format: "%.1f°", model.pitch))
                 StatRow(title: "הטיה לצד", value: String(format: "%.1f°", model.roll))
+            }
+            Section("ג׳ירוסקופ ומגנטומטר") {
+                StatRow(title: "מהירות סיבוב", value: String(format: "%.0f°/שנ׳", model.rotationRate))
+                StatRow(title: "שדה מגנטי", value: String(format: "%.0f µT", model.magneticField))
             }
             Section("מד תאוצה") {
                 ProgressView(value: min(model.acceleration / 3, 1))

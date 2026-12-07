@@ -9,6 +9,7 @@ enum AudioTab: String, CaseIterable, Identifiable {
     case tuner = "כיוון"
     case sounds = "זיהוי"
     case speech = "תמלול"
+    case speak = "הקראה"
     var id: Self { self }
 }
 
@@ -30,6 +31,7 @@ final class AudioModel: NSObject, ObservableObject, SNResultsObserving {
     private var speechTask: SFSpeechRecognitionTask?
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "he-IL"))
     private var running = false
+    private let synthesizer = AVSpeechSynthesizer()
     private let noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
     func start() {
@@ -48,7 +50,7 @@ final class AudioModel: NSObject, ObservableObject, SNResultsObserving {
         guard !running else { return }
         do {
             let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setCategory(.record, mode: .measurement)
+            try audioSession.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker])
             try audioSession.setActive(true)
             let input = engine.inputNode
             let format = input.outputFormat(forBus: 0)
@@ -173,6 +175,13 @@ final class AudioModel: NSObject, ObservableObject, SNResultsObserving {
         return 0
     }
 
+    func speak(_ text: String) {
+        synthesizer.stopSpeaking(at: .immediate)
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = AVSpeechSynthesisVoice(language: "he-IL")
+        synthesizer.speak(utterance)
+    }
+
     // MARK: - Tabs
 
     private func tabChanged() {
@@ -182,6 +191,7 @@ final class AudioModel: NSObject, ObservableObject, SNResultsObserving {
            let request = try? SNClassifySoundRequest(classifierIdentifier: .version1) {
             try? analyzer.add(request, withObserver: self)
         }
+        if tab != .speak { synthesizer.stopSpeaking(at: .immediate) }
         if tab == .speech { startSpeech() } else { stopSpeech() }
     }
 
@@ -226,6 +236,7 @@ final class AudioModel: NSObject, ObservableObject, SNResultsObserving {
 
 struct AudioView: View {
     @StateObject private var model = AudioModel()
+    @State private var speakText = "שלום, זו הדגמה של הקראה"
 
     var body: some View {
         VStack(spacing: 16) {
@@ -239,6 +250,7 @@ struct AudioView: View {
             case .tuner: tuner
             case .sounds: sounds
             case .speech: speech
+            case .speak: speak
             }
             Spacer(minLength: 0)
         }
@@ -314,6 +326,15 @@ struct AudioView: View {
             Text(model.transcript.isEmpty ? "דבר בעברית..." : model.transcript)
                 .font(.title3)
                 .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var speak: some View {
+        VStack(spacing: 12) {
+            TextField("טקסט להקראה", text: $speakText, axis: .vertical)
+                .textFieldStyle(.roundedBorder)
+            Button("הקרא") { model.speak(speakText) }
+                .buttonStyle(.borderedProminent)
         }
     }
 }
