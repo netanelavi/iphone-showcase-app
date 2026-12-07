@@ -12,23 +12,33 @@ struct ShowcaseApp: App {
 }
 
 struct HomeView: View {
-    private let upcoming = ["תנועה וצעדים", "מיקרופון ותדרים", "LiDAR ומציאות רבודה"]
+    @ObservedObject private var router = Router.shared
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $router.path) {
             List {
-                Section("מוכן") {
-                    NavigationLink {
-                        CameraView()
-                    } label: {
-                        Label("מצלמה מקצועית", systemImage: "camera.aperture")
+                ForEach(FeatureGroup.all) { group in
+                    Section(group.title) {
+                        ForEach(group.items) { feature in
+                            NavigationLink(value: feature) {
+                                Label(feature.title, systemImage: feature.icon)
+                            }
+                        }
                     }
                 }
-                Section("בהמשך") {
-                    ForEach(upcoming, id: \.self) { Text($0).foregroundStyle(.secondary) }
+                Section("מסך נעול וכפתורים") {
+                    Label("Camera Control: פותח ומצלם במסך המצלמה", systemImage: "camera.shutter.button")
+                    Label("Dynamic Island: מונה צילומים אחרי יציאה מהאפליקציה", systemImage: "capsule.portrait")
+                    Label("כפתור הפעולה: הגדרות, כפתור הפעולה, קיצור, \"פתח מצלמה מקצועית\"", systemImage: "button.programmable")
+                }
+                Section("חסום בחשבון חינמי") {
+                    ForEach(["NFC", "התראות Push", "Siri", "iCloud", "Wallet"], id: \.self) {
+                        Text($0).foregroundStyle(.secondary)
+                    }
                 }
             }
             .navigationTitle("הדגמת יכולות")
+            .navigationDestination(for: Feature.self) { $0.destination }
         }
     }
 }

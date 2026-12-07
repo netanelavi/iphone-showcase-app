@@ -1,0 +1,104 @@
+import SwiftUI
+
+enum Feature: String, Hashable, Identifiable {
+    case camera, video, longExposure, dualCamera
+    case scan, background
+    case ar, room
+    case motion
+    case audio
+    case haptics
+    case connect
+    case security
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .camera: return "מצלמה מקצועית"
+        case .video: return "וידאו: הילוך איטי, ProRes, Log"
+        case .longExposure: return "חשיפה ארוכה"
+        case .dualCamera: return "קדמית ואחורית יחד"
+        case .scan: return "זיהוי חי: טקסט, ברקוד, פנים, תנוחה"
+        case .background: return "הסרת רקע"
+        case .ar: return "מדידה ואובייקטים (AR)"
+        case .room: return "סריקת חדר"
+        case .motion: return "צעדים, מצפן, פלס, תאוצה"
+        case .audio: return "שמע: תדרים, כיוון, זיהוי, תמלול"
+        case .haptics: return "רטט, פנס ומסך 120Hz"
+        case .connect: return "GPS, Bluetooth, UWB"
+        case .security: return "Face ID ובריאות"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .camera: return "camera.aperture"
+        case .video: return "video.fill"
+        case .longExposure: return "timelapse"
+        case .dualCamera: return "camera.on.rectangle"
+        case .scan: return "text.viewfinder"
+        case .background: return "person.crop.circle.badge.minus"
+        case .ar: return "ruler"
+        case .room: return "cube.transparent"
+        case .motion: return "figure.walk"
+        case .audio: return "waveform"
+        case .haptics: return "iphone.radiowaves.left.and.right"
+        case .connect: return "location.fill"
+        case .security: return "faceid"
+        }
+    }
+
+    @ViewBuilder var destination: some View {
+        switch self {
+        case .camera: CameraView()
+        case .video: VideoView()
+        case .longExposure: LongExposureView()
+        case .dualCamera: DualCameraView()
+        case .scan: VisionView()
+        case .background: BackgroundView()
+        case .ar: ARDemoView()
+        case .room: RoomScanView()
+        case .motion: MotionView()
+        case .audio: AudioView()
+        case .haptics: HapticsView()
+        case .connect: ConnectView()
+        case .security: SecurityView()
+        }
+    }
+}
+
+struct FeatureGroup: Identifiable {
+    let title: String
+    let items: [Feature]
+    var id: String { title }
+
+    static let all: [FeatureGroup] = [
+        FeatureGroup(title: "מצלמה", items: [.camera, .video, .longExposure, .dualCamera]),
+        FeatureGroup(title: "ראייה חכמה", items: [.scan, .background]),
+        FeatureGroup(title: "LiDAR ו-AR", items: [.ar, .room]),
+        FeatureGroup(title: "תנועה", items: [.motion]),
+        FeatureGroup(title: "שמע", items: [.audio]),
+        FeatureGroup(title: "מגע ואור", items: [.haptics]),
+        FeatureGroup(title: "חיבורים", items: [.connect]),
+        FeatureGroup(title: "אבטחה ובריאות", items: [.security]),
+    ]
+}
+
+/// Lets the Action Button shortcut jump straight to a screen.
+final class Router: ObservableObject {
+    static let shared = Router()
+    @Published var path: [Feature] = []
+}
+
+struct StatRow: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value).monospacedDigit().foregroundStyle(.secondary)
+        }
+    }
+}
