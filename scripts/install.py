@@ -31,7 +31,7 @@ def run(*args):
 def download_latest(folder):
     repo = run("git", "remote", "get-url", "origin").removesuffix(".git").split("github.com/")[1]
     run_id = run("gh", "run", "list", "-R", repo, "--workflow", "build.yml", "--status", "success",
-                 "--limit", "1", "--json", "databaseId", "--jq", ".[0].databaseId")
+                 "--branch", "main", "--limit", "1", "--json", "databaseId", "--jq", ".[0].databaseId")
     run("gh", "run", "download", run_id, "-R", repo, "-n", "Showcase-ipa", "-D", folder)
     return os.path.join(folder, "Showcase.ipa")
 
