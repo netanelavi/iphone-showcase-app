@@ -30,6 +30,20 @@ targets:
         NSSupportsLiveActivities: true
         NSCameraUsageDescription: צריך את המצלמה כדי לצלם
         NSPhotoLibraryAddUsageDescription: כדי לשמור את הצילומים בגלריה
+        NSMicrophoneUsageDescription: כדי למדוד, לכוון, לזהות ולתמלל שמע
+        NSSpeechRecognitionUsageDescription: כדי לתמלל דיבור
+        NSMotionUsageDescription: כדי להציג צעדים, גובה ותנועה
+        NSLocationWhenInUseUsageDescription: כדי להציג GPS ומצפן
+        NSBluetoothAlwaysUsageDescription: כדי לסרוק התקני Bluetooth קרובים
+        NSNearbyInteractionUsageDescription: כדי לבדוק תמיכה במדידת מרחק מדויקת
+        NSFaceIDUsageDescription: כדי להדגים אימות עם Face ID
+        NSHealthShareUsageDescription: כדי להציג צעדים ודופק מאפליקציית הבריאות
+        CADisableMinimumFrameDurationOnPhone: true
+    entitlements:
+      path: App/Showcase.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
   ShowcaseWidget:
     type: app-extension
     platform: iOS

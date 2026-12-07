@@ -4,3 +4,4 @@ Widget/Info.plist
 build/
 Payload/
 *.ipa
+App/Showcase.entitlements
